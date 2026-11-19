@@ -172,14 +172,14 @@ public class TabTextBox : TextBox
 			{
 				// Report the missing member only when there's nothing to fall back on, matching how
 				// a member that resolves to null falls through to the attribute's text below
-				Watermark = attribute.Text ?? $"[Watermark member '{attribute.MemberName}' not found]";
+				PlaceholderText = attribute.Text ?? $"[Watermark member '{attribute.MemberName}' not found]";
 			}
 			else
 			{
-				Watermark = GetMemberText(GetMostDerived(memberInfos), property.Object);
+				PlaceholderText = GetMemberText(GetMostDerived(memberInfos), property.Object);
 			}
 		}
-		Watermark ??= attribute.Text;
+		PlaceholderText ??= attribute.Text;
 	}
 
 	/// <summary>

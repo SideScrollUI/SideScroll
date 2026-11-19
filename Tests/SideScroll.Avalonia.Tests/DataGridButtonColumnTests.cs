@@ -74,10 +74,11 @@ public class DataGridButtonColumnTests
 			.First(button => ReferenceEquals(button.DataContext, _items[index]));
 	}
 
-	// The flyout renders into the window's overlay layer, so its buttons are only there while open
+	// The flyout renders into one of the window's overlay layers, so its buttons are only there while
+	// open. Which layer depends on the Avalonia version, so the whole window is searched
 	private Button? PromptButton(string text)
 	{
-		return OverlayLayer.GetOverlayLayer(_window)?
+		return _window
 			.GetVisualDescendants()
 			.OfType<Button>()
 			.FirstOrDefault(button => Equals(button.Content, text));

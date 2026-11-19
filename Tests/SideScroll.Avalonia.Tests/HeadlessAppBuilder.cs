@@ -107,6 +107,11 @@ public class HeadlessApp : Application
 
 		Styles.Add(new FluentTheme());
 
+		// Avalonia 12 only finds a library's compiled XAML once its assembly is loaded, which nothing
+		// has done yet when the first test to run doesn't touch one of its types
+		_ = typeof(global::SideScroll.Avalonia.Themes.SideScrollTheme).Assembly;
+		_ = typeof(global::SideScroll.Avalonia.Charts.LiveCharts.LiveChartSeries).Assembly;
+
 		foreach (string source in new[]
 		{
 			"avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml",

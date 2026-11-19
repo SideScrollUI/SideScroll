@@ -29,7 +29,7 @@ internal static class Program
 			maxHeight: 1000);
 
 		string outputPath = Path.Combine(AppContext.BaseDirectory, "output.png");
-		bitmap.Save(outputPath);
+		bitmap.Save(outputPath, PngBitmapEncoderOptions.Default);
 
 		Console.WriteLine($"Saved bitmap to: {outputPath}");
 	}

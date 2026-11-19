@@ -172,7 +172,7 @@ public class ScreenCapture : Grid, IDisposable
 		if (result?.TryGetLocalPath() is { } path)
 		{
 			_lastSavePath = path;
-			bitmap.Save(path);
+			bitmap.Save(path, PngBitmapEncoderOptions.Default);
 		}
 	}
 

@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Chrome;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Reactive;
@@ -8,6 +10,7 @@ using SideScroll.Extensions;
 using SideScroll.Resources;
 using SideScroll.Tabs;
 using SideScroll.Tabs.Bookmarks;
+using System.Collections.Specialized;
 using System.Runtime.InteropServices;
 
 namespace SideScroll.Avalonia.Controls.Viewer;
@@ -69,6 +72,15 @@ public class TabViewerToolbar : TabControlToolbar
 		TabViewer = tabViewer;
 		Background = null;
 
+		if (EnableCustomTitleBar && TabViewer.IsWindowed)
+		{
+			// The window has no title bar of its own to drag by, so the toolbar takes that role. Only a
+			// hit testable area can, which the space between the controls needs a background for
+			Background = Brushes.Transparent;
+			WindowDecorationProperties.SetElementRole(this, WindowDecorationsElementRole.TitleBar);
+			Children.CollectionChanged += Children_CollectionChanged;
+		}
+
 		if (EnableCustomTitleBar)
 		{
 			if (IsMacOS)
@@ -112,9 +124,29 @@ public class TabViewerToolbar : TabControlToolbar
 		}
 	}
 
+	/// <summary>
+	/// Keeps the controls added to a title bar toolbar usable, since everything inside it would
+	/// otherwise drag the window like the toolbar itself does
+	/// </summary>
+	/// <remarks>
+	/// Text and separators are left to drag the window, like the space around them
+	/// </remarks>
+	private void Children_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+	{
+		if (e.NewItems == null) return;
+
+		foreach (Control control in e.NewItems.OfType<Control>())
+		{
+			if (control is TextBlock or ToolbarSeparator || !control.IsHitTestVisible)
+				continue;
+
+			WindowDecorationProperties.SetElementRole(control, WindowDecorationsElementRole.User);
+		}
+	}
+
 	private void ButtonLogo_DoubleTapped(object? sender, global::Avalonia.Input.TappedEventArgs e)
 	{
-		if (VisualRoot is Window window)
+		if (TopLevel.GetTopLevel(this) is Window window)
 		{
 			window.Close();
 		}
@@ -195,7 +227,7 @@ public class TabViewerToolbar : TabControlToolbar
 
 	private void Minimize(Call call)
 	{
-		if (VisualRoot is Window window)
+		if (TopLevel.GetTopLevel(this) is Window window)
 		{
 			window.WindowState = WindowState.Minimized;
 		}
@@ -207,7 +239,7 @@ public class TabViewerToolbar : TabControlToolbar
 
 	private void Maximize(Call call)
 	{
-		if (VisualRoot is Window window)
+		if (TopLevel.GetTopLevel(this) is Window window)
 		{
 			if (window.WindowState == WindowState.Normal)
 			{
@@ -234,7 +266,7 @@ public class TabViewerToolbar : TabControlToolbar
 
 	private void Close(Call call)
 	{
-		if (VisualRoot is Window window)
+		if (TopLevel.GetTopLevel(this) is Window window)
 		{
 			window.Close();
 		}
@@ -245,12 +277,12 @@ public class TabViewerToolbar : TabControlToolbar
 	/// </summary>
 	/// <remarks>
 	/// The toolbar isn't in the visual tree yet when the window controls are added, so this waits
-	/// for the attach rather than polling <see cref="Visual.VisualRoot"/>. A poll had no timeout,
+	/// for the attach rather than polling for the window. A poll had no timeout,
 	/// and a toolbar that never attached would spin for the life of the process holding itself
 	/// </remarks>
 	private void SubscribeToWindowState()
 	{
-		if (VisualRoot is Window hostWindow)
+		if (TopLevel.GetTopLevel(this) is Window hostWindow)
 		{
 			SubscribeToWindowState(hostWindow);
 			return;
@@ -263,7 +295,7 @@ public class TabViewerToolbar : TabControlToolbar
 	{
 		AttachedToVisualTree -= TabViewerToolbar_AttachedToVisualTree;
 
-		if (VisualRoot is Window hostWindow)
+		if (TopLevel.GetTopLevel(this) is Window hostWindow)
 		{
 			SubscribeToWindowState(hostWindow);
 		}
@@ -281,6 +313,7 @@ public class TabViewerToolbar : TabControlToolbar
 	public override void Dispose()
 	{
 		AttachedToVisualTree -= TabViewerToolbar_AttachedToVisualTree;
+		Children.CollectionChanged -= Children_CollectionChanged;
 
 		_windowStateSubscription?.Dispose();
 		_windowStateSubscription = null;

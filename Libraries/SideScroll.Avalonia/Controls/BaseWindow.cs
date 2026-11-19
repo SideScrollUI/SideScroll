@@ -61,7 +61,7 @@ public class BaseWindow : Window
 		if (project.UserSettings.EnableCustomTitleBar == true)
 		{
 			ExtendClientAreaToDecorationsHint = true;
-			ExtendClientAreaChromeHints = ExtendClientAreaChromeHints.NoChrome;
+			WindowDecorations = WindowDecorations.BorderOnly;
 			ExtendClientAreaTitleBarHeightHint = 50; // Increased from default ~32 to match custom title bar height (34px + margins)
 		}
 
@@ -134,24 +134,11 @@ public class BaseWindow : Window
 		PositionChanged += BaseWindow_PositionChanged;
 
 		this.GetObservable(ClientSizeProperty).Subscribe(new AnonymousObserver<Size>(Resize));
-		this.GetObservable(WindowStateProperty).Subscribe(new AnonymousObserver<WindowState>(WindowStateChanged));
 	}
 
 	private void Border_ActualThemeVariantChanged(object? sender, EventArgs e)
 	{
 		Border?.BorderBrush = SideScrollTheme.TabBackgroundBorder;
-	}
-
-	private void WindowStateChanged(WindowState state)
-	{
-		if (Project.UserSettings.EnableCustomTitleBar == true && WindowState == WindowState.Maximized)
-		{
-			Padding = new Thickness(7);
-		}
-		else
-		{
-			Padding = new Thickness(0);
-		}
 	}
 
 	/// <summary>Loads and displays a tab in the tab viewer.</summary>

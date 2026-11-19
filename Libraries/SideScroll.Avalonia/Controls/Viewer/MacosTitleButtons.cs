@@ -33,7 +33,7 @@ public class MacosTitleButtons : TemplatedControl
 
 	private void CloseWindow(object? sender, RoutedEventArgs e)
 	{
-		if (VisualRoot is Window window)
+		if (TopLevel.GetTopLevel(this) is Window window)
 		{
 			window.Close();
 		}
@@ -41,7 +41,7 @@ public class MacosTitleButtons : TemplatedControl
 
 	private void MinimizeWindow(object? sender, RoutedEventArgs e)
 	{
-		if (VisualRoot is Window window)
+		if (TopLevel.GetTopLevel(this) is Window window)
 		{
 			window.WindowState = WindowState.Minimized;
 		}
@@ -49,7 +49,7 @@ public class MacosTitleButtons : TemplatedControl
 
 	private void MaximizeWindow(object? sender, RoutedEventArgs e)
 	{
-		if (VisualRoot is Window window)
+		if (TopLevel.GetTopLevel(this) is Window window)
 		{
 			if (window.WindowState == WindowState.Normal)
 			{

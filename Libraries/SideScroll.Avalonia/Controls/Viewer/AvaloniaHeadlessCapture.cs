@@ -43,7 +43,7 @@ public static class AvaloniaHeadlessCapture
 		{
 			Width = maxWidth,
 			Height = maxHeight,
-			SystemDecorations = SystemDecorations.None,
+			WindowDecorations = WindowDecorations.None,
 		};
 
 		var viewer = new TabViewer(project, isWindowed: false)

@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Updated to LiveCharts 2.2.0, which runs on both Avalonia 11 and 12
+- Updated to Avalonia 12.1.6, with `Avalonia.Controls.DataGrid` 12.1.2, `Avalonia.AvaloniaEdit` 12.0.0, and `Svg.Controls.Skia.Avalonia` 12.0.0.13, so apps using the Avalonia packages need to move to Avalonia 12 as well. `Svg.Controls.Skia.Avalonia` stays below 12.0.0.14, which moves to SkiaSharp 4 while Avalonia 12.1 ships the SkiaSharp 3 native libraries
+- The custom title bar uses Avalonia 12's window decorations. `BaseWindow` sets `WindowDecorations.BorderOnly` in place of the removed `ExtendClientAreaChromeHints.NoChrome`, and `TabViewerToolbar` takes the title bar role so the window drags by it, with the controls added to it marked as interactive so they still take clicks. On Windows the left, right, and bottom resize edges are now the standard band just outside the window rather than its outermost pixels, and `BaseWindow` no longer pads its content while maximized since Avalonia keeps a maximized window on screen itself
 
 ## [0.27] - 2026-10-29
 
